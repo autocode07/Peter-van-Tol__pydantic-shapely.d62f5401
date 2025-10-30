@@ -61,6 +61,37 @@ class GeometryField:
 
     z_values: ZValues = "allow"
 
+    def __get_pydantic_json_schema__(
+        self, _core_schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
+    ) -> typing.Dict[str, typing.Any]:
+        # Determine the example WKT string for the geometry type.
+        examples = [""]
+        if isclass(self.__geometry_type__):
+            examples = [EXAMPLES.get(self.__geometry_type__, "POINT (0 0)")]
+        else:
+            requested_types = typing.get_args(self.__geometry_type__)
+            examples = [EXAMPLES[t] for t in requested_types if t in EXAMPLES]
+        # Create the JSON schema for the geometry field.
+        json_schema = handler(_core_schema)
+        json_schema = handler.resolve_ref_schema(json_schema)
+        json_schema["type"] = "string"
+        json_schema["examples"] = examples
+        return json_schema
+
+    @staticmethod
+    def serialize(value) -> str:
+        """
+        Serialize a Shapely geometry object to a Well-Known Text (WKT) string.
+
+        Args:
+            value: The Shapely geometry object to be serialized.
+
+        Returns:
+            A string representing the serialized Well-Known Text (WKT) representation
+            of the geometry object.
+        """
+        return shapely.to_wkt(value)
+
     def _validate_z_values(self, value: BaseGeometry) -> BaseGeometry:
 
         if self.z_values == "forbid" and value.has_z:
@@ -138,20 +169,6 @@ class GeometryField:
                 f"types: {', '.join([t.__name__ for t in supported_types])}."
             )
 
-    @staticmethod
-    def serialize(value) -> str:
-        """
-        Serialize a Shapely geometry object to a Well-Known Text (WKT) string.
-
-        Args:
-            value: The Shapely geometry object to be serialized.
-
-        Returns:
-            A string representing the serialized Well-Known Text (WKT) representation
-            of the geometry object.
-        """
-        return shapely.to_wkt(value)
-
     def __get_pydantic_core_schema__(
         self, source: typing.Type[typing.Any], _: GetCoreSchemaHandler
     ) -> core_schema.CoreSchema:
@@ -177,20 +194,3 @@ class GeometryField:
                 return_schema=core_schema.any_schema(),
             ),
         )
-
-    def __get_pydantic_json_schema__(
-        self, _core_schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
-    ) -> typing.Dict[str, typing.Any]:
-        # Determine the example WKT string for the geometry type.
-        examples = [""]
-        if isclass(self.__geometry_type__):
-            examples = [EXAMPLES.get(self.__geometry_type__, "POINT (0 0)")]
-        else:
-            requested_types = typing.get_args(self.__geometry_type__)
-            examples = [EXAMPLES[t] for t in requested_types if t in EXAMPLES]
-        # Create the JSON schema for the geometry field.
-        json_schema = handler(_core_schema)
-        json_schema = handler.resolve_ref_schema(json_schema)
-        json_schema["type"] = "string"
-        json_schema["examples"] = examples
-        return json_schema
