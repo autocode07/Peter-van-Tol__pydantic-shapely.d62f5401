@@ -161,7 +161,6 @@ class GeometryField:
                     "GeometryField annotation can only be applied to Shapely geometries."
                 )
         else:
-            requested_types = typing.get_args(source)
             if not all(issubclass(t, BaseGeometry) for t in requested_types):
                 raise TypeError(
                     "GeometryField annotation can only be applied to Shapely geometries. All types "
