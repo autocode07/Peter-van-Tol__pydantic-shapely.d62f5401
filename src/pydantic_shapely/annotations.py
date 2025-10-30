@@ -186,11 +186,7 @@ class GeometryField:
         if isclass(self.__geometry_type__):
             examples = [EXAMPLES.get(self.__geometry_type__, "POINT (0 0)")]
         else:
-            requested_types = typing.get_args(self.__geometry_type__)
             examples = [EXAMPLES[t] for t in requested_types if t in EXAMPLES]
-        # Create the JSON schema for the geometry field.
-        json_schema = handler(_core_schema)
         json_schema = handler.resolve_ref_schema(json_schema)
-        json_schema["type"] = "string"
         json_schema["examples"] = examples
         return json_schema
