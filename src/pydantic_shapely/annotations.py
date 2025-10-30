@@ -106,18 +106,6 @@ class GeometryField:
                 supported_types = [self.__geometry_type__]
             else:
                 supported_types = typing.get_args(self.__geometry_type__)
-            # - for each type, check we can instantiate the geometry with the value
-            #   from the field
-            for t in supported_types:
-                try:
-                    geometry = t(value)
-                    break
-                except Exception:
-                    pass
-            else:
-                raise ValueError(
-                    f"Supplied value ({value}) cannot be converted to a valid geometry."
-                )
 
         if isclass(self.__geometry_type__):
             # The geometry type is a class, check if the geometry is an instance of the class
